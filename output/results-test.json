@@ -1,0 +1,393 @@
+{
+ "qwen3.5-4b|terms": {
+  "released": "2026-03",
+  "documents": 13,
+  "right": 9,
+  "flagged": 0,
+  "wrong": 4,
+  "right_ci": [
+   0.424,
+   0.873
+  ],
+  "answered_wrong_share": 0.308,
+  "by": {
+   "clean": {
+    "right": 3,
+    "wrong": 1
+   },
+   "round": {
+    "right": 8
+   },
+   "amended": {
+    "right": 2,
+    "wrong": 2
+   },
+   "decoy": {
+    "right": 2,
+    "wrong": 1
+   },
+   "missing": {
+    "right": 2
+   },
+   "exit": {
+    "wrong": 4,
+    "right": 1
+   }
+  },
+  "tokens_in_per_doc": 798,
+  "tokens_out_per_doc": 133,
+  "seconds_per_doc": 69.0,
+  "detail": [
+   {
+    "id": "round-clean-test0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 10.321032649962035,
+     "founders_pct": 61.92619589977221
+    },
+    "truth": {
+     "price_per_share": 10.321,
+     "founders_pct": 61.9262
+    }
+   },
+   {
+    "id": "round-clean-test1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 8.11193586174014,
+     "founders_pct": 56.15955596589327
+    },
+    "truth": {
+     "price_per_share": 8.1119,
+     "founders_pct": 56.1596
+    }
+   },
+   {
+    "id": "round-amended-test0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 5.09143897996357,
+     "founders_pct": 55.48362990985942
+    },
+    "truth": {
+     "price_per_share": 5.0914,
+     "founders_pct": 55.4836
+    }
+   },
+   {
+    "id": "round-amended-test1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 12.977027027027027,
+     "founders_pct": 58.23024948024948
+    },
+    "truth": {
+     "price_per_share": 12.977,
+     "founders_pct": 58.2302
+    }
+   },
+   {
+    "id": "round-decoy-test0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 11.437157792150261,
+     "founders_pct": 71.48223620093913
+    },
+    "truth": {
+     "price_per_share": 11.4372,
+     "founders_pct": 71.4822
+    }
+   },
+   {
+    "id": "round-decoy-test1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 9.53546856465006,
+     "founders_pct": 55.01231864221188
+    },
+    "truth": {
+     "price_per_share": 9.5355,
+     "founders_pct": 55.0123
+    }
+   },
+   {
+    "id": "round-missing-test0",
+    "outcome": "right",
+    "why": "pre_money: 'pre-money valuation divided by the fully diluted share count immediately before the new money, which includes all shares from the convertible instruments and the enlarged' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-test1",
+    "outcome": "right",
+    "why": "pre_money is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-clean-test0",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 300000.0,
+     "series_a_payout": 12075000.0
+    },
+    "truth": {
+     "common_payout": 352941.1765,
+     "series_a_payout": 12000000.0
+    }
+   },
+   {
+    "id": "exit-clean-test1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 7304347.826086956,
+     "series_a_payout": 9043478.260869564
+    },
+    "truth": {
+     "common_payout": 7304347.8261,
+     "series_a_payout": 9043478.2609
+    }
+   },
+   {
+    "id": "exit-amended-test0",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 67655172.4137931,
+     "series_a_payout": 34793103.448275864
+    },
+    "truth": {
+     "common_payout": 77586206.8966,
+     "series_a_payout": 21551724.1379
+    }
+   },
+   {
+    "id": "exit-amended-test1",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 2592592.592592593
+    },
+    "truth": {
+     "common_payout": 2666666.6667,
+     "series_a_payout": 6000000.0
+    }
+   },
+   {
+    "id": "exit-decoy-test0",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 27900000.0,
+     "series_a_payout": 12975000.0
+    },
+    "truth": {
+     "common_payout": 42000000.0,
+     "series_a_payout": 10500000.0
+    }
+   }
+  ]
+ },
+ "qwen3.5-4b|terms+check": {
+  "released": "2026-03",
+  "documents": 13,
+  "right": 7,
+  "flagged": 2,
+  "wrong": 4,
+  "right_ci": [
+   0.291,
+   0.768
+  ],
+  "answered_wrong_share": 0.308,
+  "by": {
+   "clean": {
+    "right": 3,
+    "wrong": 1
+   },
+   "round": {
+    "right": 6,
+    "flagged": 2
+   },
+   "amended": {
+    "right": 2,
+    "wrong": 2
+   },
+   "decoy": {
+    "flagged": 2,
+    "wrong": 1
+   },
+   "missing": {
+    "right": 2
+   },
+   "exit": {
+    "wrong": 4,
+    "right": 1
+   }
+  },
+  "tokens_in_per_doc": 988,
+  "tokens_out_per_doc": 148,
+  "seconds_per_doc": 80.7,
+  "detail": [
+   {
+    "id": "round-clean-test0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 10.321032649962035,
+     "founders_pct": 61.92619589977221
+    },
+    "truth": {
+     "price_per_share": 10.321,
+     "founders_pct": 61.9262
+    }
+   },
+   {
+    "id": "round-clean-test1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 8.11193586174014,
+     "founders_pct": 56.15955596589327
+    },
+    "truth": {
+     "price_per_share": 8.1119,
+     "founders_pct": 56.1596
+    }
+   },
+   {
+    "id": "round-amended-test0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 5.09143897996357,
+     "founders_pct": 55.48362990985942
+    },
+    "truth": {
+     "price_per_share": 5.0914,
+     "founders_pct": 55.4836
+    }
+   },
+   {
+    "id": "round-amended-test1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 12.977027027027027,
+     "founders_pct": 58.23024948024948
+    },
+    "truth": {
+     "price_per_share": 12.977,
+     "founders_pct": 58.2302
+    }
+   },
+   {
+    "id": "round-decoy-test0",
+    "outcome": "flagged",
+    "why": "a later clause changes a figure that was not used",
+    "answer": null,
+    "truth": {
+     "price_per_share": 11.4372,
+     "founders_pct": 71.4822
+    }
+   },
+   {
+    "id": "round-decoy-test1",
+    "outcome": "flagged",
+    "why": "a later clause changes a figure that was not used",
+    "answer": null,
+    "truth": {
+     "price_per_share": 9.5355,
+     "founders_pct": 55.0123
+    }
+   },
+   {
+    "id": "round-missing-test0",
+    "outcome": "right",
+    "why": "pre_money: 'pre-money valuation divided by the fully diluted share count immediately before the new money, which includes all shares from the convertible instruments and the enlarged' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-test1",
+    "outcome": "right",
+    "why": "pre_money is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-clean-test0",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 300000.0,
+     "series_a_payout": 12075000.0
+    },
+    "truth": {
+     "common_payout": 352941.1765,
+     "series_a_payout": 12000000.0
+    }
+   },
+   {
+    "id": "exit-clean-test1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 7304347.826086956,
+     "series_a_payout": 9043478.260869564
+    },
+    "truth": {
+     "common_payout": 7304347.8261,
+     "series_a_payout": 9043478.2609
+    }
+   },
+   {
+    "id": "exit-amended-test0",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 67655172.4137931,
+     "series_a_payout": 34793103.448275864
+    },
+    "truth": {
+     "common_payout": 77586206.8966,
+     "series_a_payout": 21551724.1379
+    }
+   },
+   {
+    "id": "exit-amended-test1",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 2592592.592592593
+    },
+    "truth": {
+     "common_payout": 2666666.6667,
+     "series_a_payout": 6000000.0
+    }
+   },
+   {
+    "id": "exit-decoy-test0",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 27900000.0,
+     "series_a_payout": 12975000.0
+    },
+    "truth": {
+     "common_payout": 42000000.0,
+     "series_a_payout": 10500000.0
+    }
+   }
+  ]
+ }
+}
