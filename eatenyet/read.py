@@ -1,0 +1,168 @@
+"""What the model is asked to do, and the ordinary code that does the rest.
+
+The model only copies terms out of the document, exactly as written. Turning "INR 4.5 crore" into 45000000,
+checking the copy against the source and doing the arithmetic are all plain code.
+"""
+import json
+import re
+from fractions import Fraction as Fr
+
+T = lambda d: {"type": ["string", "null"], "description": d}
+FIELDS = {
+    "round": {
+        "founder_shares": ("num", "equity shares held by the founders"), "granted_options": ("num", "options granted and outstanding"),
+        "unissued_pool": ("num", "option pool shares reserved but not yet granted"), "pre_money": ("money", "pre-money valuation now in force"),
+        "new_money": ("money", "amount new investors subscribe"), "pool_post": ("pct", "target ungranted pool, % of capital after the new money"),
+        "safe_amount": ("money", "SAFE amount"), "safe_cap": ("money", "SAFE valuation cap now in force"), "safe_discount": ("pct0", "SAFE discount, or \"none\" if it has no discount"),
+        "note_principal": ("money?", "convertible note principal, or \"none\" if there is no note"), "note_rate": ("pct?", "note interest rate a year"),
+        "note_issued": ("year?", "date the note was issued"), "note_closing": ("year?", "date the note converts"),
+        "note_cap": ("money?", "note: amount divided by the Existing Capitalisation"), "note_discount": ("pct?", "note discount to the round price")},
+    "exit": {
+        "proceeds": ("money", "net sale proceeds now in force"), "common_shares": ("num", "equity shares in issue, not counting preferred"),
+        "a_invested": ("money", "Series A amount invested"), "a_shares": ("num", "Series A preferred shares"), "a_multiple": ("x", "Series A liquidation preference multiple"),
+        "a_participation": ("enum", "after its preference, Series A shares further: none, full (without limit) or capped"), "a_cap": ("x?", "Series A total cap multiple, or \"none\" if not capped"),
+        "b_invested": ("money", "Series B amount invested"), "b_shares": ("num", "Series B preferred shares"), "b_multiple": ("x", "Series B liquidation preference multiple now in force"),
+        "b_participation": ("enum", "after its preference, Series B shares further: none, full (without limit) or capped"), "b_cap": ("x?", "Series B total cap multiple, or \"none\" if not capped"),
+        "ranking": ("rank", "\"b_first\" if Series B is paid before Series A, \"equal\" if they rank equally")},
+    "fund": {
+        "contribution_1": ("money", "first contribution of the Limited Partners"), "date_1": ("year", "date of the first contribution"),
+        "contribution_2": ("money", "second contribution"), "date_2": ("year", "date of the second contribution"),
+        "distribution": ("money", "amount distributed"), "date_paid": ("year", "date of the distribution"), "pref_rate": ("pct", "preferred return a year now in force"),
+        "catch_up": ("pct", "share of the catch-up step paid to the General Partner (\"100%\" if entirely)"), "carry": ("pct", "carried interest percentage now in force")},
+    "antidil": {
+        "preferred_shares": ("num", "CCPS held by the investor"), "old_price": ("money", "conversion price now in force before the new issue"),
+        "shares_before": ("num", "fully diluted share capital before the new issue"), "new_money": ("money", "money raised by the new issue"),
+        "new_price": ("money", "price of each new share now in force"), "method": ("method", "\"ratchet\" if the price drops to the new issue price, \"weighted\" if weighted average")},
+}
+ENUM = {"enum": ["none", "full", "capped"], "rank": ["b_first", "equal"], "method": ["ratchet", "weighted"]}
+ASKS = {
+    "round": {"price_per_share": "Series A price per share", "founders_pct": "founders' percentage of the fully diluted capital after the new money"},
+    "exit": {"common_payout": "total paid to equity shares (excluding converted preferred)", "series_a_payout": "total paid to the Series A holders"},
+    "fund": {"gp_carry": "total paid to the General Partner", "lp_total": "total paid to the Limited Partners"},
+    "antidil": {"conversion_price": "new conversion price", "extra_shares": "additional equity shares the investor can now claim on conversion"},
+}
+
+
+def schema(fam):
+    p = {k: ({"enum": ENUM[t] + [None]} if t in ENUM else {"type": ["string", "null"], "maxLength": 40}) for k, (t, _) in FIELDS[fam].items()}
+    return {"type": "object", "properties": p, "required": list(p), "additionalProperties": False}
+
+
+RULES = ("Copy each value exactly as the document writes it, with its currency and unit. If a later clause changes a term, use the changed value. "
+         "Ignore other funds, lapsed offers and withdrawn proposals. If the document does not state a value, write null. Never guess and never calculate.")
+
+
+def prompt_terms(d, reverse=False):
+    items = list(FIELDS[d["family"]].items())
+    items = items[::-1] if reverse else items
+    lines = "\n".join(f'- "{k}": {desc}' for k, (_, desc) in items)
+    if reverse:
+        return f"Fields to find:\n{lines}\n\n{RULES}\n\nDOCUMENT\n{d['text']}\n\nAnswer with one JSON object holding exactly the fields above."
+    return f"DOCUMENT\n{d['text']}\n\nExtract these terms as one JSON object:\n{lines}\n\n{RULES}"
+
+
+def prompt_bare(d):
+    asks = "\n".join(f'- "{k}": {v}' for k, v in ASKS[d["family"]].items())
+    return (f"DOCUMENT\n{d['text']}\n\nWork out:\n{asks}\n\nUse the terms now in force. Think step by step, briefly. Then finish with one JSON object on the last line, "
+            'with plain numbers in full (no units, no commas). If the document leaves out a term you need, finish with {"missing": "<the term>"} instead.')
+
+
+class Bad(Exception):
+    """A value that ordinary code refuses to accept."""
+
+
+def number(s, kind):
+    s = s.strip().lower()
+    if kind == "year":
+        m = re.search(r"\b(20\d\d)\b", s)
+        if not m:
+            raise Bad(f"no year in '{s}'")
+        return int(m.group(1))
+    m = re.search(r"\d[\d,]*(?:\.\d+)?", s)
+    if not m:
+        raise Bad(f"no number in '{s}'")
+    n = Fr(m.group(0).replace(",", ""))
+    if kind == "pct":
+        if "%" not in s and "per cent" not in s:
+            raise Bad(f"no % in '{s}'")
+        return n / 100
+    for word, mult in (("crore", 10 ** 7), ("lakh", 10 ** 5), ("million", 10 ** 6), ("billion", 10 ** 9)):
+        if word in s:
+            return n * mult
+    return n
+
+
+def quoted(s, text):
+    """The figure must appear in the document, with the same scale word next to it."""
+    m = re.search(r"\d[\d,]*(?:\.\d+)?", s)
+    if not m:
+        return False
+    unit = re.search(r"crore|lakh|million|billion|%", s.lower())
+    tail = r"\s*" + (re.escape(unit.group(0)) if unit else r"(?!\s*(?:crore|lakh|million|billion|%))")
+    return re.search(r"(?<![\d,.])" + re.escape(m.group(0)) + r"(?![\d]|,\d|\.\d)" + tail, text, re.I) is not None
+
+
+def compile_terms(fam, raw, text):
+    """Model output -> engine input. Raises Bad on anything missing, unparseable or not in the document."""
+    v = {}
+    for k, (t, _) in FIELDS[fam].items():
+        s = raw.get(k)
+        opt, kind = t.endswith("?") or t == "pct0", t.rstrip("?0")
+        if s is None and not (opt and t != "pct0"):
+            raise Bad(f"{k} is not stated")
+        if t in ENUM:
+            v[k] = s
+            continue
+        if s is None or (opt and str(s).strip().lower() in ("none", "no discount", "0", "0%", "", "n/a", "null")):
+            v[k] = None
+            continue
+        if k == "catch_up" and "100" in s and "entirely" in text:
+            v[k] = Fr(1)
+            continue
+        if not quoted(s, text) and kind != "year":
+            raise Bad(f"{k}: '{s}' is not in the document")
+        v[k] = number(s, kind)
+    try:
+        return BUILD[fam](v)
+    except TypeError as e:
+        raise Bad(f"incomplete terms ({e})")
+
+
+def _round(v):
+    ins = [dict(amount=v["safe_amount"], cap=v["safe_cap"], discount=v["safe_discount"] or 0, basis="post")]
+    note = [v[k] for k in ("note_principal", "note_rate", "note_issued", "note_closing", "note_cap", "note_discount")]
+    if note[0] is not None:
+        if any(x is None for x in note):
+            raise Bad("the note's terms are incomplete")
+        pr, rate, a, b, cap, disc = note
+        ins.append(dict(amount=pr * (1 + rate * (b - a)), cap=cap, discount=disc, basis="pre"))
+    return {**{k: v[k] for k in ("founder_shares", "granted_options", "unissued_pool", "pre_money", "new_money", "pool_post")}, "instruments": ins}
+
+
+def _exit(v):
+    cls = []
+    for s in "ab":
+        if v[f"{s}_participation"] == "capped" and v[f"{s}_cap"] is None:
+            raise Bad(f"Series {s.upper()} is capped but no cap was given")
+        cls.append(dict(invested=v[f"{s}_invested"], shares=v[f"{s}_shares"], multiple=v[f"{s}_multiple"], participation=v[f"{s}_participation"], cap_multiple=v[f"{s}_cap"] or 0))
+    return dict(proceeds=v["proceeds"], common_shares=v["common_shares"], classes=cls, senior=v["ranking"] == "b_first")
+
+
+def _fund(v):
+    y = v["date_paid"]
+    c = [(v["contribution_1"], y - v["date_1"]), (v["contribution_2"], y - v["date_2"])]
+    if min(n for _, n in c) < 0:
+        raise Bad("a contribution is dated after the distribution")
+    return dict(contributions=c, distribution=v["distribution"], pref_rate=v["pref_rate"], catch_up=v["catch_up"], carry=v["carry"])
+
+
+BUILD = {"round": _round, "exit": _exit, "fund": _fund, "antidil": lambda v: v}
+
+
+def last_json(s):
+    for m in reversed(list(re.finditer(r"\{[^{}]*\}", s, re.S))):
+        try:
+            return json.loads(m.group(0))
+        except json.JSONDecodeError:
+            continue
+    return None
