@@ -1,6 +1,7 @@
 """Model runners. Local open models on an ordinary CPU, or any OpenAI-compatible API."""
 import json
 import os
+import re
 import time
 import urllib.request
 
@@ -24,15 +25,61 @@ class Local:
             os.makedirs(DIR, exist_ok=True)
             urllib.request.urlretrieve(f"https://huggingface.co/{repo}/resolve/main/{f}", path + ".part")
             os.rename(path + ".part", path)
-        self.llm = Llama(path, n_ctx=4096, n_batch=512, n_threads=os.cpu_count(), seed=0, verbose=False)
+        self.llm = Llama(path, n_ctx=3072, n_batch=512, n_threads=os.cpu_count(), seed=0, verbose=False)
+        self.stops = set(self.llm.tokenize(b"<|im_end|>", add_bos=False, special=True))
 
-    def ask(self, prompt, schema=None, max_tokens=700):
-        from llama_cpp import LlamaGrammar
-        g = LlamaGrammar.from_json_schema(json.dumps(schema), verbose=False) if schema else None
-        text = f"<|im_start|>system\nYou are a careful venture finance analyst.<|im_end|>\n<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n{self.prefix}"
+    def _eval(self, text, special=False):
+        ids = self.llm.tokenize(text.encode(), add_bos=False, special=special)
+        self.llm.eval(ids)
+        return len(ids)
+
+    def open(self, document):
+        """Read the document once and remember that state. Every later question starts from here."""
+        self.llm.reset()
         t = time.time()
-        r = self.llm.create_completion(text, max_tokens=max_tokens, temperature=0, stop=["<|im_end|>"], grammar=g)
-        return {"text": r["choices"][0]["text"], "in": r["usage"]["prompt_tokens"], "out": r["usage"]["completion_tokens"], "seconds": round(time.time() - t, 1)}
+        n = self._eval("<|im_start|>system\nYou are a careful venture finance analyst.<|im_end|>\n<|im_start|>user\n" + document, special=True)
+        self.state = self.llm.save_state()
+        return {"in": n, "seconds": round(time.time() - t, 1)}
+
+    def fill(self, question, keys, limit=28):
+        """Code writes the form; the model writes only the values. It never spends a token on braces or field names."""
+        self.llm.load_state(self.state)
+        t = time.time()
+        n, out, vals = self._eval(question + "<|im_end|>\n<|im_start|>assistant\n" + self.prefix, special=True), 0, {}
+        for i, k in enumerate(keys):
+            n += self._eval(("{" if i == 0 else ",\n ") + f'"{k}":')
+            got = ""
+            for _ in range(limit):
+                tok = int(self.llm.sample(temp=0.0))
+                out += 1
+                if tok == self.llm.token_eos():
+                    break
+                got += self.llm.detokenize([tok], special=False).decode(errors="ignore")
+                v = got.strip()
+                if v.startswith('"') and '"' in v[1:]:
+                    v = v[:v.index('"', 1) + 1]
+                    break
+                if not v.startswith('"') and (v.startswith("null") or "," in v or "}" in v or "\n" in v):
+                    v = v.split("}")[0].split("\n")[0].rstrip(",")
+                    break
+                self.llm.eval([tok])
+            v = got.strip()
+            v = v[1:].split('"')[0] if v.startswith('"') else None if v.startswith("null") else re.split(r"[}\n]|,(?!\d)", v)[0]
+            self._eval(" " + json.dumps(v, ensure_ascii=False))
+            vals[k] = v
+        return {"values": vals, "in": n, "out": out, "seconds": round(time.time() - t, 1)}
+
+    def write(self, question, max_tokens=900):
+        self.llm.load_state(self.state)
+        t = time.time()
+        n, ids = self._eval(question + "<|im_end|>\n<|im_start|>assistant\n" + self.prefix, special=True), []
+        for _ in range(max_tokens):
+            tok = int(self.llm.sample(temp=0.0))
+            if tok == self.llm.token_eos() or tok in self.stops:
+                break
+            ids.append(tok)
+            self.llm.eval([tok])
+        return {"text": self.llm.detokenize(ids).decode(errors="ignore"), "in": n, "out": len(ids), "seconds": round(time.time() - t, 1)}
 
 
 class API:
@@ -41,8 +88,8 @@ class API:
     def __init__(self, name):
         self.name, self.date = name, os.environ.get("EATENYET_DATE", "")
 
-    def ask(self, prompt, schema=None, max_tokens=700):
-        body = {"model": self.name, "max_tokens": max_tokens if schema else 8000, "messages": [{"role": "user", "content": prompt}]}
+    def _call(self, prompt, schema=None, max_tokens=8000):
+        body = {"model": self.name, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]}
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "terms", "schema": schema}}
         req = urllib.request.Request(os.environ["EATENYET_URL"], data=json.dumps(body).encode(),
@@ -51,6 +98,19 @@ class API:
         with urllib.request.urlopen(req, timeout=300) as r:
             d = json.load(r)
         return {"text": d["choices"][0]["message"]["content"], "in": d["usage"]["prompt_tokens"], "out": d["usage"]["completion_tokens"], "seconds": round(time.time() - t, 1)}
+
+    def open(self, document):
+        self.document = document
+        return {"in": 0, "seconds": 0}
+
+    def fill(self, question, keys, limit=None):
+        sch = {"type": "object", "properties": {k: {"type": ["string", "null"]} for k in keys}, "required": list(keys), "additionalProperties": False}
+        r = self._call(self.document + question, sch)
+        d = json.loads(r.pop("text"))
+        return {"values": {k: d.get(k) for k in keys}, **r}
+
+    def write(self, question, max_tokens=8000):
+        return self._call(self.document + question, None, max_tokens)
 
 
 def load(name):

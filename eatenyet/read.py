@@ -43,27 +43,33 @@ ASKS = {
 }
 
 
-def schema(fam):
-    p = {k: ({"enum": ENUM[t] + [None]} if t in ENUM else {"type": ["string", "null"], "maxLength": 40}) for k, (t, _) in FIELDS[fam].items()}
-    return {"type": "object", "properties": p, "required": list(p), "additionalProperties": False}
-
-
 RULES = ("Copy each value exactly as the document writes it, with its currency and unit. If a later clause changes a term, use the changed value. "
          "Ignore other funds, lapsed offers and withdrawn proposals. If the document does not state a value, write null. Never guess and never calculate.")
 
 
-def prompt_terms(d, reverse=False):
-    items = list(FIELDS[d["family"]].items())
-    items = items[::-1] if reverse else items
-    lines = "\n".join(f'- "{k}": {desc}' for k, (_, desc) in items)
-    if reverse:
-        return f"Fields to find:\n{lines}\n\n{RULES}\n\nDOCUMENT\n{d['text']}\n\nAnswer with one JSON object holding exactly the fields above."
-    return f"DOCUMENT\n{d['text']}\n\nExtract these terms as one JSON object:\n{lines}\n\n{RULES}"
+def document(d):
+    return f"DOCUMENT\n{d['text']}\n\n"
 
 
-def prompt_bare(d):
+def ask_terms(d):
+    lines = "\n".join(f'- "{k}": {desc}' for k, (_, desc) in FIELDS[d["family"]].items())
+    return f"Extract these terms as one JSON object:\n{lines}\n\n{RULES}"
+
+
+CHANGE_KEYS = ["changing_clause", "is_it_in_force", "field", "new_figure"]
+
+
+def ask_change(d):
+    names = ", ".join(FIELDS[d["family"]])
+    return ("Is there a clause that replaces a figure set by an earlier clause of this same document, such as an amendment or a side letter? "
+            "A lapsed offer, a withdrawn proposal, an earlier round or another fund is not a replacement. Answer with one JSON object: "
+            "\"changing_clause\": the first word or two of that clause, or null; \"is_it_in_force\": \"yes\" or \"no\"; "
+            f"\"field\": the term it replaces, one of: {names}; \"new_figure\": the replacement figure copied exactly. Use null if there is none.")
+
+
+def ask_bare(d):
     asks = "\n".join(f'- "{k}": {v}' for k, v in ASKS[d["family"]].items())
-    return (f"DOCUMENT\n{d['text']}\n\nWork out:\n{asks}\n\nUse the terms now in force. Think step by step, briefly. Then finish with one JSON object on the last line, "
+    return (f"Work out:\n{asks}\n\nUse the terms now in force. Think step by step, briefly. Then finish with one JSON object on the last line, "
             'with plain numbers in full (no units, no commas). If the document leaves out a term you need, finish with {"missing": "<the term>"} instead.')
 
 
@@ -126,6 +132,29 @@ def compile_terms(fam, raw, text):
         return BUILD[fam](v)
     except TypeError as e:
         raise Bad(f"incomplete terms ({e})")
+
+
+def conflict(change, raw, fam, text):
+    """True if the targeted question found a replacement figure that the extraction did not use.
+
+    The figure has to be in the document. If the model names the field, that field must hold the new figure;
+    otherwise any field may hold it.
+    """
+    fig, field = change.get("new_figure"), change.get("field")
+    if not fig or change.get("is_it_in_force") != "yes" or not quoted(fig, text):
+        return False
+    known = FIELDS[fam].get(field)
+    if known and known[0] in ENUM:
+        return False
+    kind = "pct" if "%" in fig else "money"
+    want = number(fig, kind)
+    for v in ([raw.get(field)] if known else raw.values()):
+        try:
+            if v and number(v, kind) == want:
+                return False
+        except Bad:
+            pass
+    return True
 
 
 def _round(v):
