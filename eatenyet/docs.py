@@ -208,5 +208,19 @@ def _make(fam, trap, seed):
     return {"family": fam, "trap": trap, "missing": drop, "terms": t, "currency": cur, "text": f"{head}\n\n{body}"}, ok
 
 
+def gaps(n=12):
+    """Only documents with a term missing: three of each kind of deal, a different term each time where possible."""
+    out = []
+    for f in FAMILIES:
+        seen, i = [], 0
+        while len(seen) < n // 4:
+            d = make(f, "missing", f"gap{i}")
+            i += 1
+            if d["missing"] not in seen or i > 60:
+                seen.append(d["missing"])
+                out.append(d)
+    return out
+
+
 def dataset(split, per_cell):
     return [make(f, tr, f"{split}{i}") for f in FAMILIES for tr in TRAPS for i in range(per_cell)]

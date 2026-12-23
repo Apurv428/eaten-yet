@@ -5,6 +5,7 @@ checking the copy against the source and doing the arithmetic are all plain code
 """
 import json
 import re
+from collections import Counter
 from fractions import Fraction as Fr
 
 T = lambda d: {"type": ["string", "null"], "description": d}
@@ -112,6 +113,23 @@ def in_document(s, text):
     return k(m.group(0)) in {k(x) for x in re.findall(FIG, text, re.I)}
 
 
+def borrowed(fam, raw, text):
+    """One figure, one job. Two terms may share a value only if the document states that value twice.
+
+    When a term is missing, a model tends to fill it with a nearby figure that already belongs to another term.
+    """
+    k = lambda x: ("%" in x, number(x, "pct" if "%" in x else "money"))
+    body = re.sub(r"(?m)^\d+\. |\bClause \d+", " ", text)      # clause numbers are not figures
+    stated = Counter(k(x) for x in re.findall(FIG, body, re.I))
+    claims = {}
+    for f, (t, _) in FIELDS[fam].items():
+        m = re.search(FIG, raw.get(f) or "", re.I)
+        if t in ENUM or t.startswith("year") or not m:
+            continue
+        claims.setdefault(k(m.group(0)), []).append(f)
+    return next((f for v, f in claims.items() if v in stated and len(f) > stated[v]), None)
+
+
 def quoted(s, text):
     """The figure must appear in the document, with the same scale word next to it."""
     m = re.search(r"\d[\d,]*(?:\.\d+)?", s)
@@ -122,7 +140,7 @@ def quoted(s, text):
     return re.search(r"(?<![\d,.])" + re.escape(m.group(0)) + r"(?![\d]|,\d|\.\d)" + tail, text, re.I) is not None
 
 
-def compile_terms(fam, raw, text):
+def compile_terms(fam, raw, text, strict=False):
     """Model output -> engine input. Raises Bad on anything missing, unparseable or not in the document."""
     v = {}
     for k, (t, _) in FIELDS[fam].items():
@@ -146,6 +164,8 @@ def compile_terms(fam, raw, text):
         if not in_document(s, text) and kind != "year":
             raise Bad(f"{k}: '{s}' is not in the document")
         v[k] = number(s, kind)
+    if strict and (two := borrowed(fam, raw, text)):
+        raise Bad(f"{' and '.join(two)} rest on one figure; one of them may be missing")
     try:
         return BUILD[fam](v)
     except TypeError as e:

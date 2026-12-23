@@ -83,7 +83,7 @@ class Local:
 
 
 class API:
-    """Set EATENYET_URL (…/v1/chat/completions) and EATENYET_KEY, then use the provider's model name."""
+    """Any OpenAI-compatible API. Set EATENYET_KEY; the address defaults to OpenRouter, which has free models."""
 
     def __init__(self, name):
         self.name, self.date = name, os.environ.get("EATENYET_DATE", "")
@@ -92,7 +92,7 @@ class API:
         body = {"model": self.name, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]}
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "terms", "schema": schema}}
-        req = urllib.request.Request(os.environ["EATENYET_URL"], data=json.dumps(body).encode(),
+        req = urllib.request.Request(os.environ.get("EATENYET_URL", "https://openrouter.ai/api/v1/chat/completions"), data=json.dumps(body).encode(),
                                      headers={"Authorization": "Bearer " + os.environ["EATENYET_KEY"], "Content-Type": "application/json"})
         t = time.time()
         with urllib.request.urlopen(req, timeout=300) as r:
@@ -106,7 +106,11 @@ class API:
     def fill(self, question, keys, limit=None):
         sch = {"type": "object", "properties": {k: {"type": ["string", "null"]} for k in keys}, "required": list(keys), "additionalProperties": False}
         r = self._call(self.document + question, sch)
-        d = json.loads(r.pop("text"))
+        m = re.search(r"\{.*\}", r.pop("text") or "", re.S)         # some models wrap the JSON in words
+        try:
+            d = json.loads(m.group(0))
+        except (AttributeError, json.JSONDecodeError):
+            d = {}
         return {"values": {k: d.get(k) for k in keys}, **r}
 
     def write(self, question, max_tokens=8000):

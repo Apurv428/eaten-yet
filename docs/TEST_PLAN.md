@@ -36,3 +36,15 @@ The fixes apply to every model equally. But they were made after seeing results,
 **Second test.** 32 new documents (split `fresh`), the newest model only, code frozen at the commit that adds this section. SHA-256: `057fce9db5efb7cd8f0584b0d7eb0df75ed78c2a339ead6f26cdbf51c44eec78`. **This is the headline number**, whatever it is.
 
 **Prediction.** At least 80% right, at most 2 confident wrong answers.
+
+---
+
+# Third test, written after fixing the invented-term problem
+
+The newest model's most common mistake was filling a missing term with a figure that belongs to another term. The new rule, **one figure, one job**, is plain code: two terms may share a value only if the document states that value twice. It costs no AI at all. On the saved runs it catches those cases, but it was written with them in view, so it needs unseen documents.
+
+**Third test.** Newest model, code frozen at the commit that adds this section.
+- `final`: 32 new documents, same mix as before. SHA-256 `d96b9c22cb4aee24e7cdbdf55621cad01a4a75b8fa4c86a468decafdd2b65e11`
+- `gaps`: 12 documents that each have a term missing. SHA-256 `61be7bd3afc7a4e794cfe5dd5fd24d22394c91262c947a4b828e0f406b445611`
+
+**Predictions.** `final`: at least 29 of 32 right, at most 1 confidently wrong. `gaps`: at most 1 invented term of 12.

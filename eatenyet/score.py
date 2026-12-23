@@ -34,10 +34,10 @@ def outcome(d, answer, why=None):
     return "flagged" if answer is None else "right" if close(answer, SOLVE[d["family"]](d["terms"])) else "wrong"
 
 
-def compiled(d, rec, checked):
+def compiled(d, rec, checked, strict=False):
     raw = rec["terms"]["values"]
     try:
-        t = read.compile_terms(d["family"], raw, d["text"])
+        t = read.compile_terms(d["family"], raw, d["text"], strict)
         if checked and read.conflict(rec["change"]["values"], raw, d["family"], d["text"]):
             return None, "a later clause changes a figure that was not used"
         return SOLVE[d["family"]](t), ""
@@ -62,12 +62,12 @@ def score(split="test"):
     res = {}
     for f in sorted((ROOT / "data").glob(f"{split}-*.jsonl")):
         recs = [json.loads(x) for x in open(f)]
-        for mode in (("bare",) if "bare" in recs[0] else ("terms", "terms+check")):
+        for mode in (("bare",) if "bare" in recs[0] else ("terms", "terms+onejob") + (("terms+check",) if "change" in recs[0] else ())):
             n, by, det, tok, sec = Counter(), defaultdict(Counter), [], [0, 0], 0
             for r in recs:
                 fam, trap, s = r["id"].split("-")
                 d = docs.make(fam, trap, s)
-                ans, why = (bare(r), "") if mode == "bare" else compiled(d, r, mode == "terms+check")
+                ans, why = (bare(r), "") if mode == "bare" else compiled(d, r, mode == "terms+check", mode == "terms+onejob")
                 o = outcome(d, ans, None if mode == "bare" else why)
                 n[o] += 1
                 by[trap][o] += 1

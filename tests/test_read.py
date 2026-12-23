@@ -102,3 +102,26 @@ def test_refusing_for_the_wrong_reason_earns_nothing():
     from eatenyet.score import outcome
     d = next(x for x in docs.dataset("unit", 1) if x["trap"] == "missing")
     assert outcome(d, None, "something else is not in the document") == "flagged" and outcome(d, {"x": 1}, "") == "wrong"
+
+
+def test_one_figure_cannot_do_two_jobs():
+    d = next(x for i in range(40) if (x := docs.make("exit", "missing", f"job{i}"))["missing"] == "multiple" and x["terms"]["classes"][1]["participation"] == "capped")
+    g = gold(d)
+    with pytest.raises(read.Bad, match="b_multiple"):
+        read.compile_terms("exit", {**g, "b_multiple": g["b_cap"]}, d["text"], strict=True)
+
+
+def test_the_one_job_rule_never_blocks_a_perfect_reader():
+    for d in docs.dataset("job", 10):
+        if d["trap"] != "missing":
+            read.compile_terms(d["family"], gold(d), d["text"], strict=True)
+
+
+def test_api_runner_reads_json_wrapped_in_words(monkeypatch):
+    from eatenyet.models import API
+    a = API("x")
+    a.open("DOC ")
+    monkeypatch.setattr(a, "_call", lambda *k: {"text": 'Sure:\n```json\n{"p": "8%"}\n```', "in": 1, "out": 1, "seconds": 0})
+    assert a.fill("q", ["p", "z"])["values"] == {"p": "8%", "z": None}
+    monkeypatch.setattr(a, "_call", lambda *k: {"text": "I cannot", "in": 1, "out": 1, "seconds": 0})
+    assert a.fill("q", ["p"])["values"] == {"p": None}
