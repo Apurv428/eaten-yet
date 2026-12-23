@@ -113,10 +113,13 @@ def compile_terms(fam, raw, text):
     v = {}
     for k, (t, _) in FIELDS[fam].items():
         s = raw.get(k)
+        s = s.strip() if isinstance(s, str) else s
         opt, kind = t.endswith("?") or t == "pct0", t.rstrip("?0")
         if s is None and not (opt and t != "pct0"):
             raise Bad(f"{k} is not stated")
         if t in ENUM:
+            if s not in ENUM[t]:
+                raise Bad(f"{k}: '{s}' is not one of the allowed answers")
             v[k] = s
             continue
         if s is None or (opt and str(s).strip().lower() in ("none", "no discount", "0", "0%", "", "n/a", "null")):
@@ -140,8 +143,8 @@ def conflict(change, raw, fam, text):
     The figure has to be in the document. If the model names the field, that field must hold the new figure;
     otherwise any field may hold it.
     """
-    fig, field = change.get("new_figure"), change.get("field")
-    if not fig or change.get("is_it_in_force") != "yes" or not quoted(fig, text):
+    fig, field, live = ((change.get(k) or "").strip() for k in ("new_figure", "field", "is_it_in_force"))
+    if not fig or live != "yes" or not quoted(fig, text):
         return False
     known = FIELDS[fam].get(field)
     if known and known[0] in ENUM:

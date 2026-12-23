@@ -72,3 +72,21 @@ def test_a_perfect_reader_scores_100():
                 read.compile_terms(d["family"], {**gold(d), **dict.fromkeys([{"cap": "safe_cap", "multiple": "b_multiple", "senior": "ranking"}.get(d["missing"], d["missing"])])}, d["text"])
         else:
             assert SOLVE[d["family"]](read.compile_terms(d["family"], gold(d), d["text"])) == SOLVE[d["family"]](d["terms"]), d["id"]
+
+
+def test_choices_are_checked_not_trusted():
+    """Regression: "none " with a trailing space was once read as a participating preference."""
+    d = docs.make("exit", "clean", "unit0")
+    g = gold(d)
+    spaced = {k: v + " " for k, v in g.items()}
+    assert read.compile_terms("exit", spaced, d["text"]) == read.compile_terms("exit", g, d["text"])
+    with pytest.raises(read.Bad):
+        read.compile_terms("exit", {**g, "a_participation": "without limit"}, d["text"])
+
+
+def test_conflict_flags_only_an_unused_live_change():
+    text = "pre-money valuation of INR 10 crore. The pre-money valuation shall be INR 8 crore."
+    ch = {"is_it_in_force": "yes", "field": "pre_money ", "new_figure": "INR 8 crore "}
+    assert read.conflict(ch, {"pre_money": "INR 10 crore"}, "round", text)
+    assert not read.conflict(ch, {"pre_money": "INR 8 crore"}, "round", text)
+    assert not read.conflict({**ch, "is_it_in_force": "no"}, {"pre_money": "INR 10 crore"}, "round", text)
