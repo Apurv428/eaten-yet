@@ -1,0 +1,822 @@
+{
+ "qwen3.5-4b|terms": {
+  "released": "2026-03",
+  "documents": 32,
+  "right": 31,
+  "flagged": 1,
+  "wrong": 0,
+  "right_ci": [
+   0.843,
+   0.994
+  ],
+  "answered_wrong_share": 0.0,
+  "by": {
+   "clean": {
+    "right": 7,
+    "flagged": 1
+   },
+   "round": {
+    "right": 8
+   },
+   "amended": {
+    "right": 8
+   },
+   "decoy": {
+    "right": 8
+   },
+   "missing": {
+    "right": 8
+   },
+   "exit": {
+    "right": 7,
+    "flagged": 1
+   },
+   "fund": {
+    "right": 8
+   },
+   "antidil": {
+    "right": 8
+   }
+  },
+  "tokens_in_per_doc": 658,
+  "tokens_out_per_doc": 95,
+  "seconds_per_doc": 56.4,
+  "detail": [
+   {
+    "id": "round-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 7.245379222434671,
+     "founders_pct": 59.217041721821836
+    },
+    "truth": {
+     "price_per_share": 7.2454,
+     "founders_pct": 59.217
+    }
+   },
+   {
+    "id": "round-clean-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 11.622705212070057,
+     "founders_pct": 65.86199620173032
+    },
+    "truth": {
+     "price_per_share": 11.6227,
+     "founders_pct": 65.862
+    }
+   },
+   {
+    "id": "round-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 5.980954634175194,
+     "founders_pct": 58.14817005448105
+    },
+    "truth": {
+     "price_per_share": 5.981,
+     "founders_pct": 58.1482
+    }
+   },
+   {
+    "id": "round-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 10.474341192787795,
+     "founders_pct": 64.45748426330951
+    },
+    "truth": {
+     "price_per_share": 10.4743,
+     "founders_pct": 64.4575
+    }
+   },
+   {
+    "id": "round-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 11.357300828061513,
+     "founders_pct": 66.25092149702549
+    },
+    "truth": {
+     "price_per_share": 11.3573,
+     "founders_pct": 66.2509
+    }
+   },
+   {
+    "id": "round-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 10.260145681581685,
+     "founders_pct": 61.56087408949011
+    },
+    "truth": {
+     "price_per_share": 10.2601,
+     "founders_pct": 61.5609
+    }
+   },
+   {
+    "id": "round-missing-final0",
+    "outcome": "right",
+    "why": "pool_post: 'to be agreed between the founders and the new investors' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-final1",
+    "outcome": "right",
+    "why": "safe_cap is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 6827586.206896552
+    },
+    "truth": {
+     "common_payout": 0.0,
+     "series_a_payout": 6827586.2069
+    }
+   },
+   {
+    "id": "exit-clean-final1",
+    "outcome": "flagged",
+    "why": "a_participation: 'without limit' is not one of the allowed answers",
+    "answer": null,
+    "truth": {
+     "common_payout": 10000000.0,
+     "series_a_payout": 16000000.0
+    }
+   },
+   {
+    "id": "exit-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 2000000.0
+    },
+    "truth": {
+     "common_payout": 0.0,
+     "series_a_payout": 2000000.0
+    }
+   },
+   {
+    "id": "exit-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 15157894.736842105,
+     "series_a_payout": 9789473.684210526
+    },
+    "truth": {
+     "common_payout": 15157894.7368,
+     "series_a_payout": 9789473.6842
+    }
+   },
+   {
+    "id": "exit-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 18611111.111111112,
+     "series_a_payout": 11444444.444444444
+    },
+    "truth": {
+     "common_payout": 18611111.1111,
+     "series_a_payout": 11444444.4444
+    }
+   },
+   {
+    "id": "exit-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 8250000.0
+    },
+    "truth": {
+     "common_payout": 0.0,
+     "series_a_payout": 8250000.0
+    }
+   },
+   {
+    "id": "exit-missing-final0",
+    "outcome": "right",
+    "why": "b_multiple: 'stated in their subscription agreement' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-final1",
+    "outcome": "right",
+    "why": "b_multiple: 'stated in their subscription agreement' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 0.0,
+     "lp_total": 105000000.0
+    },
+    "truth": {
+     "gp_carry": 0.0,
+     "lp_total": 105000000.0
+    }
+   },
+   {
+    "id": "fund-clean-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 10125000.0,
+     "lp_total": 147375000.0
+    },
+    "truth": {
+     "gp_carry": 10125000.0,
+     "lp_total": 147375000.0
+    }
+   },
+   {
+    "id": "fund-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 16500000.0,
+     "lp_total": 176000000.0
+    },
+    "truth": {
+     "gp_carry": 16500000.0,
+     "lp_total": 176000000.0
+    }
+   },
+   {
+    "id": "fund-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 9750000.0,
+     "lp_total": 185250000.0
+    },
+    "truth": {
+     "gp_carry": 9750000.0,
+     "lp_total": 185250000.0
+    }
+   },
+   {
+    "id": "fund-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 24200000.0,
+     "lp_total": 206800000.0
+    },
+    "truth": {
+     "gp_carry": 24200000.0,
+     "lp_total": 206800000.0
+    }
+   },
+   {
+    "id": "fund-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 0.0,
+     "lp_total": 169000000.0
+    },
+    "truth": {
+     "gp_carry": 0.0,
+     "lp_total": 169000000.0
+    }
+   },
+   {
+    "id": "fund-missing-final0",
+    "outcome": "right",
+    "why": "catch_up: '100%' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-final1",
+    "outcome": "right",
+    "why": "catch_up: '100%' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 24.0,
+     "extra_shares": 1500000.0
+    },
+    "truth": {
+     "conversion_price": 24.0,
+     "extra_shares": 1500000.0
+    }
+   },
+   {
+    "id": "antidil-clean-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 38.62068965517241,
+     "extra_shares": 85714.28571428571
+    },
+    "truth": {
+     "conversion_price": 38.6207,
+     "extra_shares": 85714.2857
+    }
+   },
+   {
+    "id": "antidil-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 33.793103448275865,
+     "extra_shares": 440816.32653061225
+    },
+    "truth": {
+     "conversion_price": 33.7931,
+     "extra_shares": 440816.3265
+    }
+   },
+   {
+    "id": "antidil-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 38.13333333333333,
+     "extra_shares": 97902.0979020979
+    },
+    "truth": {
+     "conversion_price": 38.1333,
+     "extra_shares": 97902.0979
+    }
+   },
+   {
+    "id": "antidil-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 112.0,
+     "extra_shares": 142857.14285714287
+    },
+    "truth": {
+     "conversion_price": 112.0,
+     "extra_shares": 142857.1429
+    }
+   },
+   {
+    "id": "antidil-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 56.8421052631579,
+     "extra_shares": 55555.555555555555
+    },
+    "truth": {
+     "conversion_price": 56.8421,
+     "extra_shares": 55555.5556
+    }
+   },
+   {
+    "id": "antidil-missing-final0",
+    "outcome": "right",
+    "why": "new_price is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-final1",
+    "outcome": "right",
+    "why": "old_price: 'the price recorded in its share certificate' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   }
+  ]
+ },
+ "qwen3.5-4b|terms+onejob": {
+  "released": "2026-03",
+  "documents": 32,
+  "right": 31,
+  "flagged": 1,
+  "wrong": 0,
+  "right_ci": [
+   0.843,
+   0.994
+  ],
+  "answered_wrong_share": 0.0,
+  "by": {
+   "clean": {
+    "right": 7,
+    "flagged": 1
+   },
+   "round": {
+    "right": 8
+   },
+   "amended": {
+    "right": 8
+   },
+   "decoy": {
+    "right": 8
+   },
+   "missing": {
+    "right": 8
+   },
+   "exit": {
+    "right": 7,
+    "flagged": 1
+   },
+   "fund": {
+    "right": 8
+   },
+   "antidil": {
+    "right": 8
+   }
+  },
+  "tokens_in_per_doc": 658,
+  "tokens_out_per_doc": 95,
+  "seconds_per_doc": 56.4,
+  "detail": [
+   {
+    "id": "round-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 7.245379222434671,
+     "founders_pct": 59.217041721821836
+    },
+    "truth": {
+     "price_per_share": 7.2454,
+     "founders_pct": 59.217
+    }
+   },
+   {
+    "id": "round-clean-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 11.622705212070057,
+     "founders_pct": 65.86199620173032
+    },
+    "truth": {
+     "price_per_share": 11.6227,
+     "founders_pct": 65.862
+    }
+   },
+   {
+    "id": "round-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 5.980954634175194,
+     "founders_pct": 58.14817005448105
+    },
+    "truth": {
+     "price_per_share": 5.981,
+     "founders_pct": 58.1482
+    }
+   },
+   {
+    "id": "round-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 10.474341192787795,
+     "founders_pct": 64.45748426330951
+    },
+    "truth": {
+     "price_per_share": 10.4743,
+     "founders_pct": 64.4575
+    }
+   },
+   {
+    "id": "round-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 11.357300828061513,
+     "founders_pct": 66.25092149702549
+    },
+    "truth": {
+     "price_per_share": 11.3573,
+     "founders_pct": 66.2509
+    }
+   },
+   {
+    "id": "round-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "price_per_share": 10.260145681581685,
+     "founders_pct": 61.56087408949011
+    },
+    "truth": {
+     "price_per_share": 10.2601,
+     "founders_pct": 61.5609
+    }
+   },
+   {
+    "id": "round-missing-final0",
+    "outcome": "right",
+    "why": "pool_post: 'to be agreed between the founders and the new investors' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-final1",
+    "outcome": "right",
+    "why": "safe_cap is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 6827586.206896552
+    },
+    "truth": {
+     "common_payout": 0.0,
+     "series_a_payout": 6827586.2069
+    }
+   },
+   {
+    "id": "exit-clean-final1",
+    "outcome": "flagged",
+    "why": "a_participation: 'without limit' is not one of the allowed answers",
+    "answer": null,
+    "truth": {
+     "common_payout": 10000000.0,
+     "series_a_payout": 16000000.0
+    }
+   },
+   {
+    "id": "exit-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 2000000.0
+    },
+    "truth": {
+     "common_payout": 0.0,
+     "series_a_payout": 2000000.0
+    }
+   },
+   {
+    "id": "exit-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 15157894.736842105,
+     "series_a_payout": 9789473.684210526
+    },
+    "truth": {
+     "common_payout": 15157894.7368,
+     "series_a_payout": 9789473.6842
+    }
+   },
+   {
+    "id": "exit-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 18611111.111111112,
+     "series_a_payout": 11444444.444444444
+    },
+    "truth": {
+     "common_payout": 18611111.1111,
+     "series_a_payout": 11444444.4444
+    }
+   },
+   {
+    "id": "exit-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 8250000.0
+    },
+    "truth": {
+     "common_payout": 0.0,
+     "series_a_payout": 8250000.0
+    }
+   },
+   {
+    "id": "exit-missing-final0",
+    "outcome": "right",
+    "why": "b_multiple: 'stated in their subscription agreement' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-final1",
+    "outcome": "right",
+    "why": "b_multiple: 'stated in their subscription agreement' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 0.0,
+     "lp_total": 105000000.0
+    },
+    "truth": {
+     "gp_carry": 0.0,
+     "lp_total": 105000000.0
+    }
+   },
+   {
+    "id": "fund-clean-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 10125000.0,
+     "lp_total": 147375000.0
+    },
+    "truth": {
+     "gp_carry": 10125000.0,
+     "lp_total": 147375000.0
+    }
+   },
+   {
+    "id": "fund-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 16500000.0,
+     "lp_total": 176000000.0
+    },
+    "truth": {
+     "gp_carry": 16500000.0,
+     "lp_total": 176000000.0
+    }
+   },
+   {
+    "id": "fund-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 9750000.0,
+     "lp_total": 185250000.0
+    },
+    "truth": {
+     "gp_carry": 9750000.0,
+     "lp_total": 185250000.0
+    }
+   },
+   {
+    "id": "fund-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 24200000.0,
+     "lp_total": 206800000.0
+    },
+    "truth": {
+     "gp_carry": 24200000.0,
+     "lp_total": 206800000.0
+    }
+   },
+   {
+    "id": "fund-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "gp_carry": 0.0,
+     "lp_total": 169000000.0
+    },
+    "truth": {
+     "gp_carry": 0.0,
+     "lp_total": 169000000.0
+    }
+   },
+   {
+    "id": "fund-missing-final0",
+    "outcome": "right",
+    "why": "catch_up: '100%' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-final1",
+    "outcome": "right",
+    "why": "catch_up: '100%' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-clean-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 24.0,
+     "extra_shares": 1500000.0
+    },
+    "truth": {
+     "conversion_price": 24.0,
+     "extra_shares": 1500000.0
+    }
+   },
+   {
+    "id": "antidil-clean-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 38.62068965517241,
+     "extra_shares": 85714.28571428571
+    },
+    "truth": {
+     "conversion_price": 38.6207,
+     "extra_shares": 85714.2857
+    }
+   },
+   {
+    "id": "antidil-amended-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 33.793103448275865,
+     "extra_shares": 440816.32653061225
+    },
+    "truth": {
+     "conversion_price": 33.7931,
+     "extra_shares": 440816.3265
+    }
+   },
+   {
+    "id": "antidil-amended-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 38.13333333333333,
+     "extra_shares": 97902.0979020979
+    },
+    "truth": {
+     "conversion_price": 38.1333,
+     "extra_shares": 97902.0979
+    }
+   },
+   {
+    "id": "antidil-decoy-final0",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 112.0,
+     "extra_shares": 142857.14285714287
+    },
+    "truth": {
+     "conversion_price": 112.0,
+     "extra_shares": 142857.1429
+    }
+   },
+   {
+    "id": "antidil-decoy-final1",
+    "outcome": "right",
+    "why": "",
+    "answer": {
+     "conversion_price": 56.8421052631579,
+     "extra_shares": 55555.555555555555
+    },
+    "truth": {
+     "conversion_price": 56.8421,
+     "extra_shares": 55555.5556
+    }
+   },
+   {
+    "id": "antidil-missing-final0",
+    "outcome": "right",
+    "why": "new_price is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-final1",
+    "outcome": "right",
+    "why": "old_price: 'the price recorded in its share certificate' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   }
+  ]
+ }
+}

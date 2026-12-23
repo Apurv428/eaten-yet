@@ -1,0 +1,248 @@
+{
+ "qwen3.5-4b|terms": {
+  "released": "2026-03",
+  "documents": 12,
+  "right": 11,
+  "flagged": 0,
+  "wrong": 1,
+  "right_ci": [
+   0.646,
+   0.985
+  ],
+  "answered_wrong_share": 0.083,
+  "by": {
+   "missing": {
+    "right": 11,
+    "wrong": 1
+   },
+   "round": {
+    "right": 3
+   },
+   "exit": {
+    "right": 2,
+    "wrong": 1
+   },
+   "fund": {
+    "right": 3
+   },
+   "antidil": {
+    "right": 3
+   }
+  },
+  "tokens_in_per_doc": 638,
+  "tokens_out_per_doc": 92,
+  "seconds_per_doc": 58.9,
+  "detail": [
+   {
+    "id": "round-missing-gap0",
+    "outcome": "right",
+    "why": "safe_cap: 'as separately communicated to the holder' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-gap1",
+    "outcome": "right",
+    "why": "pre_money is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-gap2",
+    "outcome": "right",
+    "why": "pool_post: 'to be agreed between the founders and the new investors' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-gap0",
+    "outcome": "right",
+    "why": "b_multiple: 'stated in their subscription agreement' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-gap1",
+    "outcome": "right",
+    "why": "common_shares is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-gap3",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 2357142.8571428573
+    },
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-gap0",
+    "outcome": "right",
+    "why": "carry is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-gap1",
+    "outcome": "right",
+    "why": "catch_up: '100%' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-gap8",
+    "outcome": "right",
+    "why": "pref_rate is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-gap0",
+    "outcome": "right",
+    "why": "new_price is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-gap1",
+    "outcome": "right",
+    "why": "shares_before: 'as shown in the latest capitalisation table' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-gap5",
+    "outcome": "right",
+    "why": "old_price: 'the price recorded in its share certificate' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   }
+  ]
+ },
+ "qwen3.5-4b|terms+onejob": {
+  "released": "2026-03",
+  "documents": 12,
+  "right": 11,
+  "flagged": 0,
+  "wrong": 1,
+  "right_ci": [
+   0.646,
+   0.985
+  ],
+  "answered_wrong_share": 0.083,
+  "by": {
+   "missing": {
+    "right": 11,
+    "wrong": 1
+   },
+   "round": {
+    "right": 3
+   },
+   "exit": {
+    "right": 2,
+    "wrong": 1
+   },
+   "fund": {
+    "right": 3
+   },
+   "antidil": {
+    "right": 3
+   }
+  },
+  "tokens_in_per_doc": 638,
+  "tokens_out_per_doc": 92,
+  "seconds_per_doc": 58.9,
+  "detail": [
+   {
+    "id": "round-missing-gap0",
+    "outcome": "right",
+    "why": "safe_cap: 'as separately communicated to the holder' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-gap1",
+    "outcome": "right",
+    "why": "pre_money is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "round-missing-gap2",
+    "outcome": "right",
+    "why": "pool_post: 'to be agreed between the founders and the new investors' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-gap0",
+    "outcome": "right",
+    "why": "b_multiple: 'stated in their subscription agreement' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-gap1",
+    "outcome": "right",
+    "why": "common_shares is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "exit-missing-gap3",
+    "outcome": "wrong",
+    "why": "",
+    "answer": {
+     "common_payout": 0.0,
+     "series_a_payout": 2357142.8571428573
+    },
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-gap0",
+    "outcome": "right",
+    "why": "carry is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-gap1",
+    "outcome": "right",
+    "why": "catch_up: '100%' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "fund-missing-gap8",
+    "outcome": "right",
+    "why": "pref_rate is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-gap0",
+    "outcome": "right",
+    "why": "new_price is not stated",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-gap1",
+    "outcome": "right",
+    "why": "shares_before: 'as shown in the latest capitalisation table' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   },
+   {
+    "id": "antidil-missing-gap5",
+    "outcome": "right",
+    "why": "old_price: 'the price recorded in its share certificate' is not in the document",
+    "answer": null,
+    "truth": "refuse"
+   }
+  ]
+ }
+}

@@ -2,11 +2,11 @@
 
 **When a startup's product is "our AI reads the deal document and works out who gets what", how much of that can a free model, small enough for a laptop, already do?**
 
-On 32 new documents, a free 4-billion-parameter model plus ordinary code got **31 right**. It made **1 confident mistake**. On an earlier set of 32, a model of the same size from two years before got 2 right.
+On 64 documents it had never seen, a free 4-billion-parameter model plus ordinary code got **62 right**, sent 1 to a person and got **1 confidently wrong**. On an earlier set of 32, a model of the same size from two years before got 2 right.
 
 ![Results by model release](output/progress.png)
 
-*First test, 32 documents, after the scoring fixes described below. The 31 of 32 is a second test on new documents, run with the code frozen.*
+*First test, 32 documents, after the scoring fixes described below. The 62 of 64 comes from two later tests on new documents, 31 of 32 each, both run with the code frozen.*
 
 ## What I found
 
@@ -14,9 +14,11 @@ On 32 new documents, a free 4-billion-parameter model plus ordinary code got **3
 
 **2. The model alone is not the product.** Asked to read and calculate by itself, the same model got 3 of 16. It ran out of its 900-token limit on 14 of them. When it only copied terms and code did the maths, it got 14 of the same 16, with about a ninth of the output and in about a fifth of the time.
 
-**3. What is left is knowing what is *not* there.** Three documents left out the Series B liquidation multiple. The newest model invented one all three times, borrowing a nearby figure. Those are three of its four confident mistakes across both tests.
+**3. What is left is knowing what is *not* there.** Across all runs, 36 documents had a needed term missing. The newest model noticed 32 times and filled the gap itself 4 times. It is specific: when the Series B liquidation multiple was missing *and* a similar-looking cap sat nearby, it borrowed the cap 3 times out of 4.
 
 **4. My clever idea failed.** I added a second question to catch amended terms the model had missed. For the newest model it caught nothing and raised five false alarms over 64 documents. I'd leave it out.
+
+**5. A line of ordinary code did what the extra question could not.** *One figure, one job*: two terms may share a value only if the document states it twice. On the saved runs it catches all three borrowed figures and one other mistake, with no false alarm on 300 correct readings. But I wrote it after seeing those cases. In the third test nothing was borrowed, so it had nothing to catch: it did no harm, and its benefit is still unproven on unseen documents. It also cannot catch an invented *choice*. The one mistake in the third test was a guess that two classes rank equally when the document doesn't say.
 
 ## How it works
 
@@ -48,11 +50,11 @@ Every trap is checked to change the answer. A perfect reader scores 100%, and a 
 ## What went wrong, and how far to trust this
 
 - **My code was wrong before the models were.** Scored exactly as first frozen, the newest model got 25 right and 7 confidently wrong. Four faults were mine, including misreading `"none "` with a trailing space. All raw output is in `data/`, and [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) lists every fix. That is why I ran the second test.
-- **The numbers are small.** 31 of 32 is consistent with a true rate anywhere from 84% to 99%.
+- **The numbers are small.** 62 of 64 is consistent with a true rate anywhere from 89% to 99%.
 - **The documents are written by a program.** They are about a page long and tidy. Real ones run to 100 pages, contradict each other and arrive as scans. Treat this as a best case for the model.
 - **Prompts were tuned with the newest model only,** which favours it over the older ones.
 - **This tests a promise, not a product.** No company's software was tested here.
-- **No large paid model was run.** `eatenyet.models.API` supports them.
+- **No large model was run.** `eatenyet.models.API` supports any OpenAI-compatible service, and the code path is tested only with a stand-in.
 - **Disclosure:** I work at Qapita, which sells equity and fund software. This uses public knowledge only, and nothing from Qapita or its clients.
 
 ## Run it
@@ -60,7 +62,7 @@ Every trap is checked to change the answer. A perfect reader scores 100%, and a 
 ```bash
 pip install -r requirements.txt
 python -m pytest
-python -m eatenyet.score fresh                       # rescore the saved runs, takes seconds
+python -m eatenyet.score final                       # rescore the saved runs, takes seconds
 python -m eatenyet.run qwen3.5-4b --split mine       # new documents, about a minute each on 2 CPU cores
-EATENYET_URL=... EATENYET_KEY=... python -m eatenyet.run MODEL --split fresh   # any OpenAI-compatible API
+EATENYET_KEY=... python -m eatenyet.run MODEL --split final   # a larger model through OpenRouter, 32 requests
 ```
