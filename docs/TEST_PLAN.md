@@ -19,3 +19,20 @@
 - The newest model with code gets at least 75% right. The oldest gets under 40%.
 - The model alone does worse than the same model with code.
 - The targeted question cuts confident wrong answers at least in half for the newest model.
+
+---
+
+# Second test, written after seeing the first
+
+Reading the first results exposed four faults in **my** code, not the models. All raw model output is kept, so anyone can rescore it.
+
+1. A multiple-choice answer with a trailing space (`"none "`) was accepted and then misread, which produced confident wrong numbers.
+2. `9000000` was refused where the document says `9,000,000`. That was unfair to the older models.
+3. `full (without limit)`, the label used in my own question, was refused as an answer.
+4. A refusal earned credit even when it was for the wrong reason. That flattered the oldest model.
+
+The fixes apply to every model equally. But they were made after seeing results, so the first test is no longer a clean one for the headline number.
+
+**Second test.** 32 new documents (split `fresh`), the newest model only, code frozen at the commit that adds this section. SHA-256: `057fce9db5efb7cd8f0584b0d7eb0df75ed78c2a339ead6f26cdbf51c44eec78`. **This is the headline number**, whatever it is.
+
+**Prediction.** At least 80% right, at most 2 confident wrong answers.

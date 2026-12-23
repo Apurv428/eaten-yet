@@ -90,3 +90,15 @@ def test_conflict_flags_only_an_unused_live_change():
     assert read.conflict(ch, {"pre_money": "INR 10 crore"}, "round", text)
     assert not read.conflict(ch, {"pre_money": "INR 8 crore"}, "round", text)
     assert not read.conflict({**ch, "is_it_in_force": "no"}, {"pre_money": "INR 10 crore"}, "round", text)
+
+
+def test_same_value_other_spelling_is_accepted():
+    text = "9,000,000 equity shares, INR 9 crore, 8% a year"
+    assert read.in_document("9000000", text) and read.in_document("INR 90000000", text) and read.in_document("INR 9,00,00,000", text)
+    assert not read.in_document("8", text) and not read.in_document("INR 8 crore", text) and not read.in_document("900000", text)
+
+
+def test_refusing_for_the_wrong_reason_earns_nothing():
+    from eatenyet.score import outcome
+    d = next(x for x in docs.dataset("unit", 1) if x["trap"] == "missing")
+    assert outcome(d, None, "something else is not in the document") == "flagged" and outcome(d, {"x": 1}, "") == "wrong"

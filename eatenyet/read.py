@@ -98,6 +98,20 @@ def number(s, kind):
     return n
 
 
+FIG = r"\d[\d,]*(?:\.\d+)?\s*(?:crore|lakh|million|billion|%)?"
+
+
+def in_document(s, text):
+    """The figure, or the same value spelled another way (9000000 for 9,000,000), must be in the document."""
+    if quoted(s, text):
+        return True
+    m = re.search(FIG, s, re.I)
+    if not m:
+        return False
+    k = lambda x: ("%" in x, number(x, "pct" if "%" in x else "money"))
+    return k(m.group(0)) in {k(x) for x in re.findall(FIG, text, re.I)}
+
+
 def quoted(s, text):
     """The figure must appear in the document, with the same scale word next to it."""
     m = re.search(r"\d[\d,]*(?:\.\d+)?", s)
@@ -118,6 +132,7 @@ def compile_terms(fam, raw, text):
         if s is None and not (opt and t != "pct0"):
             raise Bad(f"{k} is not stated")
         if t in ENUM:
+            s = s.split("(")[0].strip().lower()          # "full (without limit)" is how the question itself words it
             if s not in ENUM[t]:
                 raise Bad(f"{k}: '{s}' is not one of the allowed answers")
             v[k] = s
@@ -128,7 +143,7 @@ def compile_terms(fam, raw, text):
         if k == "catch_up" and "100" in s and "entirely" in text:
             v[k] = Fr(1)
             continue
-        if not quoted(s, text) and kind != "year":
+        if not in_document(s, text) and kind != "year":
             raise Bad(f"{k}: '{s}' is not in the document")
         v[k] = number(s, kind)
     try:
@@ -144,7 +159,7 @@ def conflict(change, raw, fam, text):
     otherwise any field may hold it.
     """
     fig, field, live = ((change.get(k) or "").strip() for k in ("new_figure", "field", "is_it_in_force"))
-    if not fig or live != "yes" or not quoted(fig, text):
+    if not fig or live != "yes" or not in_document(fig, text):
         return False
     known = FIELDS[fam].get(field)
     if known and known[0] in ENUM:

@@ -1,6 +1,7 @@
 """Turn raw model output into results. Pure code, so anyone can rescore the saved runs."""
 import json
 import math
+import re
 import sys
 from collections import Counter, defaultdict
 
@@ -18,10 +19,18 @@ def close(got, want):
         return False
 
 
-def outcome(d, answer):
-    """right, wrong (a confident wrong number) or flagged (sent to a person). Refusing is right only if a term is missing."""
+NAMED = {"cap": "safe_cap", "multiple": "b_multiple", "senior": "ranking"}
+
+
+def outcome(d, answer, why=None):
+    """right, wrong (a confident wrong number) or flagged (sent to a person).
+
+    When a term is missing, refusing is right only if the reason names that term. A refusal for some other reason is just a flag.
+    """
     if d["trap"] == "missing":
-        return "right" if answer is None else "wrong"
+        if answer is not None:
+            return "wrong"
+        return "right" if why is None or re.match(NAMED.get(d["missing"], d["missing"]) + r"\b", why) else "flagged"
     return "flagged" if answer is None else "right" if close(answer, SOLVE[d["family"]](d["terms"])) else "wrong"
 
 
@@ -59,7 +68,7 @@ def score(split="test"):
                 fam, trap, s = r["id"].split("-")
                 d = docs.make(fam, trap, s)
                 ans, why = (bare(r), "") if mode == "bare" else compiled(d, r, mode == "terms+check")
-                o = outcome(d, ans)
+                o = outcome(d, ans, None if mode == "bare" else why)
                 n[o] += 1
                 by[trap][o] += 1
                 by[fam][o] += 1
