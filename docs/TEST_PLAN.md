@@ -4,7 +4,7 @@
 
 **Documents.** 32: four kinds of deal (priced round, company sale, fund distribution, down-round price protection) by four traps (clean, amended, decoy, missing term), two of each. The terms are drawn first, so the right answer is known exactly. SHA-256 of all 32 texts: `7e238f22dc05340a4f543ff27ac51a62489b956500bcf9fcf11ef59d13d4982b`
 
-**Models.** Four from one maker (Qwen), 3 to 4 billion parameters, 4-bit, released February 2024, September 2024, April 2025 and March 2026. Same laptop-class CPU, same prompt, temperature 0. Only the release changes.
+**Models.** Four from one maker (Qwen), 3 to 4 billion parameters, 4-bit, released February 2024, September 2024, April 2025 and March 2026. Same small CPU machine, same prompt, temperature 0. Only the release changes.
 
 **Ways of working.**
 1. *Model alone* (newest model only, first document of each cell, 16 in all, because it is slow): read, think step by step, give the numbers. Up to 900 tokens.
